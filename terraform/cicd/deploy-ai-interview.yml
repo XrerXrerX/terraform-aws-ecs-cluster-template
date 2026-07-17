@@ -1,0 +1,56 @@
+# Copy to remohires-ai-interview/.github/workflows/deploy-prod.yml
+# NEXT_PUBLIC_* are baked at build time -> passed as build-args here.
+name: Deploy AI Interview (prod)
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-1
+  ECR_REPOSITORY: remohires/ai-interview
+  ECS_CLUSTER: remohires-prod-cluster
+  ECS_SERVICE: remohires-prod-ai-interview
+
+jobs:
+  deploy:
+    # only when a PR is actually MERGED into production (not merely closed), or manual run
+    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push (combined image)
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build -f Dockerfile \
+            --build-arg NEXT_PUBLIC_API_URL=https://api.interview.remohires.com \
+            --build-arg NEXT_PUBLIC_FRONTEND_URL=https://remohires.com \
+            --build-arg NEXT_PUBLIC_SOCKET_AUTH_TOKEN=${{ secrets.NEXT_PUBLIC_SOCKET_AUTH_TOKEN }} \
+            --build-arg NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN }} \
+            -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -t $REGISTRY/$ECR_REPOSITORY:production-latest .
+          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY:production-latest
+
+      # sequelize db:migrate runs in the combined entrypoint on task start.
+      - name: Roll out
+        run: |
+          aws ecs update-service --cluster $ECS_CLUSTER --service $ECS_SERVICE --force-new-deployment
+          aws ecs wait services-stable --cluster $ECS_CLUSTER --services $ECS_SERVICE

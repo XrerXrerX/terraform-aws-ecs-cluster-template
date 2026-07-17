@@ -1,0 +1,56 @@
+# Copy to remohires-frontend/.github/workflows/deploy-prod.yml
+# Requires GitHub repo variable AWS_DEPLOY_ROLE_ARN (from terraform output github_deploy_role_arn).
+name: Deploy Frontend (prod)
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [production]
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-1
+  ECR_REPOSITORY: remohires/frontend
+  ECS_CLUSTER: remohires-prod-cluster
+  ECS_SERVICE: remohires-prod-frontend
+  VITE_API_URL: https://api.remohires.com
+
+jobs:
+  deploy:
+    # only when a PR is actually MERGED into production (not merely closed), or manual run
+    if: github.event.pull_request.merged == true || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build & push
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          IMAGE_TAG: ${{ github.sha }}
+        run: |
+          docker build \
+            -f Dockerfile.production \
+            --build-arg VITE_API_URL=$VITE_API_URL \
+            -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \
+            -t $REGISTRY/$ECR_REPOSITORY:production-latest .
+          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push $REGISTRY/$ECR_REPOSITORY:production-latest
+
+      # Frontend TD references the :production-latest tag; repull on deploy.
+      - name: Roll out
+        run: |
+          aws ecs update-service --cluster $ECS_CLUSTER --service $ECS_SERVICE \
+            --force-new-deployment
+          aws ecs wait services-stable --cluster $ECS_CLUSTER --services $ECS_SERVICE

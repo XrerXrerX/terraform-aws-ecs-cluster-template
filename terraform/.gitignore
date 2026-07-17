@@ -1,0 +1,19 @@
+# Terraform
+.terraform/
+.terraform.lock.hcl.backup
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Local var / secret files — never commit
+terraform.tfvars
+*.auto.tfvars
+override.tf
+override.tf.json
+
+# Lambda build artifacts
+.build/
+
+# OS
+.DS_Store
