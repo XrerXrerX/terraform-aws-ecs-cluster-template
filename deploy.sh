@@ -25,7 +25,7 @@ export MSYS_NO_PATHCONV=1   # stop Git Bash mangling /<project>/... paths
 
 # ------------------------------- config ------------------------------------
 AWS_REGION="${AWS_REGION:-ap-southeast-1}"
-PROJECT="${PROJECT:-remohires}"
+PROJECT="${PROJECT:-your-project-name}"
 ENVIRONMENT="${ENVIRONMENT:-prod}"
 ROOT_DOMAIN="${ROOT_DOMAIN:-YOUR-DOMAIN}"
 IMAGE_CHANNEL="${IMAGE_CHANNEL:-production}"   # image tag channel -> "<channel>-latest"
@@ -49,10 +49,10 @@ BUILD_SERVICES=(frontend backend ai-grading ai-interview)
 
 # ecr-name -> source subdir (relative to SERVICES_DIR)
 declare -A SVC_DIR=(
-  [frontend]="remohires-frontend"
-  [backend]="remohires-backend"
+  [frontend]="your-project-name-frontend"
+  [backend]="your-project-name-backend"
   [ai-grading]="telephony-ai-grading"
-  [ai-interview]="remohires-ai-interview"
+  [ai-interview]="your-project-name-ai-interview"
 )
 
 # ecr-name -> Dockerfile (relative to the service dir)
@@ -74,7 +74,7 @@ declare -A SVC_BUILD_ARGS=(
 
 # DB bootstrap config (databases RDS does NOT create automatically)
 DB_USER="${DB_USER:-rhadmin}"
-DEFAULT_DB="${DEFAULT_DB:-remohires}"
+DEFAULT_DB="${DEFAULT_DB:-your-project-name}"
 CREATE_DBS="${CREATE_DBS:-ai_grading ai_interview}"
 
 # ------------------------------- helpers -----------------------------------

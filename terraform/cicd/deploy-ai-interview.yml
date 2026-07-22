@@ -1,4 +1,4 @@
-# Copy to remohires-ai-interview/.github/workflows/deploy-prod.yml
+# Copy to your-project-name-ai-interview/.github/workflows/deploy-prod.yml
 # NEXT_PUBLIC_* are baked at build time -> passed as build-args here.
 name: Deploy AI Interview (prod)
 
@@ -14,9 +14,9 @@ permissions:
 
 env:
   AWS_REGION: ap-southeast-1
-  ECR_REPOSITORY: remohires/ai-interview
-  ECS_CLUSTER: remohires-prod-cluster
-  ECS_SERVICE: remohires-prod-ai-interview
+  ECR_REPOSITORY: your-project-name/ai-interview
+  ECS_CLUSTER: your-project-name-prod-cluster
+  ECS_SERVICE: your-project-name-prod-ai-interview
 
 jobs:
   deploy:
@@ -40,8 +40,8 @@ jobs:
           IMAGE_TAG: ${{ github.sha }}
         run: |
           docker build -f Dockerfile \
-            --build-arg NEXT_PUBLIC_API_URL=https://api.interview.remohires.com \
-            --build-arg NEXT_PUBLIC_FRONTEND_URL=https://remohires.com \
+            --build-arg NEXT_PUBLIC_API_URL=https://api.interview.your-email.com \
+            --build-arg NEXT_PUBLIC_FRONTEND_URL=https://your-email.com \
             --build-arg NEXT_PUBLIC_SOCKET_AUTH_TOKEN=${{ secrets.NEXT_PUBLIC_SOCKET_AUTH_TOKEN }} \
             --build-arg NEXT_PUBLIC_SENTRY_DSN=${{ secrets.NEXT_PUBLIC_SENTRY_DSN }} \
             -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG \

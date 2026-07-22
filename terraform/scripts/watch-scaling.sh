@@ -9,9 +9,9 @@
 # ---------------------------------------------------------------------------
 set -euo pipefail
 
-SERVICE="${1:-remohires-prod-backend}"
-CLUSTER="${2:-remohires-prod-cluster}"
-ASG="${3:-remohires-prod-ecs-asg}"
+SERVICE="${1:-your-project-name-prod-backend}"
+CLUSTER="${2:-your-project-name-prod-cluster}"
+ASG="${3:-your-project-name-prod-ecs-asg}"
 
 while true; do
   clear

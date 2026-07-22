@@ -10,7 +10,7 @@ need room.
 ## Where does the load test run? (important)
 
 The **client** (the thing generating traffic) runs **outside the VPC** and hits
-the **public HTTPS URL** exposed by the ALB (e.g. `https://api.remohires.com`).
+the **public HTTPS URL** exposed by the ALB (e.g. `https://api.your-email.com`).
 The ALB is internet-facing, so you drive it from the internet side — never from
 inside the private subnets.
 
@@ -32,14 +32,14 @@ Best places to run the client, in order:
 Autoscaling triggers on **CPU / memory**, so hit an endpoint that *does work per
 request*:
 
-- ✅ **`https://api.remohires.com/up`** (backend / PHP-FPM) — each request boots
+- ✅ **`https://api.your-email.com/up`** (backend / PHP-FPM) — each request boots
   Laravel, so it's CPU-ish; good default. Even better: a real cheap API endpoint
   that runs app code (no writes).
-- ✅ **`https://api.interview.remohires.com/health`** (Express) — does DB + S3 +
+- ✅ **`https://api.interview.your-email.com/health`** (Express) — does DB + S3 +
   backend probes, so it's relatively heavy per request.
-- ⚠️ **`https://remohires.com/` (frontend)** — static nginx, extremely light; hard
+- ⚠️ **`https://your-email.com/` (frontend)** — static nginx, extremely light; hard
   to push CPU high enough to scale. Not a good scaling demo.
-- ⚠️ **`https://grading.remohires.com/health`** — intentionally cheap (no DB). Use a
+- ⚠️ **`https://grading.your-email.com/health`** — intentionally cheap (no DB). Use a
   real grading endpoint if you want it to work, but avoid hitting paid OpenAI calls.
 
 **Do not** load test endpoints that cost money per call (OpenAI grading, Stripe,
@@ -56,13 +56,13 @@ Two terminals.
 cd terraform/scripts
 chmod +x loadtest.sh watch-scaling.sh
 # URL, duration(s), concurrency
-./loadtest.sh https://api.remohires.com/up 180 80
+./loadtest.sh https://api.your-email.com/up 180 80
 ```
 
 **Terminal 2 — watch scaling** (anywhere with AWS creds):
 ```bash
 cd terraform/scripts
-./watch-scaling.sh remohires-prod-backend
+./watch-scaling.sh your-project-name-prod-backend
 ```
 
 ### Alternative tool: k6 (if you prefer)
@@ -79,7 +79,7 @@ export const options = {
   ],
 };
 export default function () {
-  http.get('https://api.remohires.com/up');
+  http.get('https://api.your-email.com/up');
   sleep(0.2);
 }
 EOF

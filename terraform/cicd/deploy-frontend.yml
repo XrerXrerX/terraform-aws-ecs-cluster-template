@@ -1,4 +1,4 @@
-# Copy to remohires-frontend/.github/workflows/deploy-prod.yml
+# Copy to your-project-name-frontend/.github/workflows/deploy-prod.yml
 # Requires GitHub repo variable AWS_DEPLOY_ROLE_ARN (from terraform output github_deploy_role_arn).
 name: Deploy Frontend (prod)
 
@@ -14,10 +14,10 @@ permissions:
 
 env:
   AWS_REGION: ap-southeast-1
-  ECR_REPOSITORY: remohires/frontend
-  ECS_CLUSTER: remohires-prod-cluster
-  ECS_SERVICE: remohires-prod-frontend
-  VITE_API_URL: https://api.remohires.com
+  ECR_REPOSITORY: your-project-name/frontend
+  ECS_CLUSTER: your-project-name-prod-cluster
+  ECS_SERVICE: your-project-name-prod-frontend
+  VITE_API_URL: https://api.your-email.com
 
 jobs:
   deploy:

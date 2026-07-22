@@ -1,4 +1,4 @@
-# Deployment Preparation Guide — RemoHires on AWS
+# Deployment Preparation Guide — your-project-name on AWS
 
 The master runbook: **decisions → preparation → step-by-step deploy → AWS best
 practices** (autoscaling, HA, security, cost, DR). Companion to `how-to-deploy.md`
@@ -21,7 +21,7 @@ practices** (autoscaling, HA, security, cost, DR). Companion to `how-to-deploy.m
 | Service autoscaling | min 1 / max 2 per service | module `min/max_capacity` |
 | RDS | 1 × Postgres 16, single-AZ, 3 DBs | `var.rds_*` (set `rds_multi_az=true` for HA) |
 | Object storage | AWS S3 (no MinIO), task-role auth | (code + IAM) |
-| Domain | `remohires.com`, zone created by TF | `var.root_domain`, `var.create_route53_zone` |
+| Domain | `your-email.com`, zone created by TF | `var.root_domain`, `var.create_route53_zone` |
 | Alerts | email via SNS | `var.alert_emails` |
 
 If any of these don't fit, change them **before** the first `apply` — several
@@ -72,7 +72,7 @@ This stack **creates the hosted zone** (`create_route53_zone = true`) and all
 records + the ACM certificate. Steps:
 
 1. **Own the domain** at any registrar (GoDaddy, Namecheap, Route53 Registrar…).
-2. **First `apply` creates the Route53 hosted zone** for `remohires.com` and
+2. **First `apply` creates the Route53 hosted zone** for `your-email.com` and
    outputs 4 nameservers:
    ```bash
    terraform output route53_name_servers
@@ -82,14 +82,14 @@ records + the ACM certificate. Steps:
    settings, replace the existing NS records with the 4 AWS ones. This *delegates*
    the whole domain to Route53.
    - Propagation: minutes to a few hours (up to 48h worst case, rarely).
-   - Verify: `dig NS remohires.com +short` should return the AWS nameservers.
+   - Verify: `dig NS your-email.com +short` should return the AWS nameservers.
 4. **ACM certificate validates automatically.** Terraform requests a cert for the
    apex + all subdomains and writes the DNS validation `CNAME`s into the zone;
    `aws_acm_certificate_validation` waits until AWS confirms. No manual step —
    *provided the nameservers are delegated* (do step 3 promptly, or the first
    apply may sit waiting on validation).
 5. **Records created for you** (A-alias → ALB):
-   `remohires.com`, `www`, `api`, `interview`, `api.interview`, `grading`.
+   `your-email.com`, `www`, `api`, `interview`, `api.interview`, `grading`.
 
 > **Alternative:** if the zone already exists elsewhere, set
 > `create_route53_zone = false` — Terraform will look it up and just add records.
@@ -98,7 +98,7 @@ records + the ACM certificate. Steps:
 
 **Email deliverability (do while DNS is being set up):** in SES, verify the domain
 and add its **DKIM CNAMEs + SPF TXT + DMARC** into the same Route53 zone. This is
-required for `no-reply@remohires.com` mail to land.
+required for `no-reply@your-email.com` mail to land.
 
 ---
 
@@ -124,11 +124,11 @@ New accounts often have low vCPU limits — request the increase **before** appl
 
 Don't keep state on your laptop. Create the backend once:
 ```bash
-aws s3api create-bucket --bucket remohires-tfstate-prod --region ap-southeast-1 \
+aws s3api create-bucket --bucket your-project-name-tfstate-prod --region ap-southeast-1 \
   --create-bucket-configuration LocationConstraint=ap-southeast-1
-aws s3api put-bucket-versioning --bucket remohires-tfstate-prod \
+aws s3api put-bucket-versioning --bucket your-project-name-tfstate-prod \
   --versioning-configuration Status=Enabled
-aws dynamodb create-table --table-name remohires-tflock-prod \
+aws dynamodb create-table --table-name your-project-name-tflock-prod \
   --attribute-definitions AttributeName=LockID,AttributeType=S \
   --key-schema AttributeName=LockID,KeyType=HASH \
   --billing-mode PAY_PER_REQUEST --region ap-southeast-1
@@ -201,17 +201,17 @@ Full commands in `how-to-deploy.md` Part D–E. Summary:
 ```bash
 CL=$(terraform output -raw ecs_cluster_name)
 aws ecs describe-services --cluster $CL \
-  --services remohires-prod-frontend remohires-prod-backend \
-    remohires-prod-ai-grading remohires-prod-ai-interview remohires-prod-backend-queue \
+  --services your-project-name-prod-frontend your-project-name-prod-backend \
+    your-project-name-prod-ai-grading your-project-name-prod-ai-interview your-project-name-prod-backend-queue \
   --query 'services[].{name:serviceName,running:runningCount,desired:desiredCount,status:status}'
 
-curl -I https://remohires.com
-curl -s https://api.remohires.com/up
-curl -s https://grading.remohires.com/health
-curl -s https://api.interview.remohires.com/health
+curl -I https://your-email.com
+curl -s https://api.your-email.com/up
+curl -s https://grading.your-email.com/health
+curl -s https://api.interview.your-email.com/health
 ```
 - All target groups healthy (ALB → Target Groups console).
-- CloudWatch dashboard `remohires-prod-overview` shows traffic.
+- CloudWatch dashboard `your-project-name-prod-overview` shows traffic.
 - No alarms in ALARM state. Trigger a test: stop a task and confirm you get an email.
 - **Prove autoscaling:** run a small load test and watch a service scale 1→2 and
   back — see `load-test.md` (`scripts/loadtest.sh` + `scripts/watch-scaling.sh`).
@@ -248,7 +248,7 @@ curl -s https://api.interview.remohires.com/health
 ### 10.3 Monitoring & alerting
 - Container Insights on; CloudWatch alarms for ALB 5xx/unhealthy/latency, ECS
   down/CPU/mem, RDS CPU/storage/connections, SQS DLQ/backlog, app ERROR log spikes,
-  Lambda errors — all → SNS email. Dashboard `remohires-prod-overview`.
+  Lambda errors — all → SNS email. Dashboard `your-project-name-prod-overview`.
 - Tune alarm thresholds in `monitoring.tf`; add PagerDuty/Slack by adding SNS subs.
 
 ### 10.4 Security

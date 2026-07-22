@@ -12,7 +12,7 @@ locals {
 
   # ---- Backend (Laravel) shared config: web + queue worker use the same ----
   backend_env = {
-    APP_NAME                           = "RemoHires"
+    APP_NAME                           = "your-project-name"
     APP_ENV                            = "production"
     APP_DEBUG                          = "false"
     APP_URL                            = "https://${local.fqdn.backend}"
@@ -27,7 +27,7 @@ locals {
     DB_CONNECTION = "pgsql"
     DB_HOST       = aws_db_instance.main.address
     DB_PORT       = "5432"
-    DB_DATABASE   = "remohires"
+    DB_DATABASE   = "your-project-name"
     DB_USERNAME   = var.rds_master_username
     DB_SSLMODE    = "require"
 
@@ -51,7 +51,7 @@ locals {
     # services.ses reads AWS_DEFAULT_REGION; empty key/secret => SDK uses task role.
     MAIL_MAILER       = "ses"
     MAIL_FROM_ADDRESS = "no-reply@${var.root_domain}"
-    MAIL_FROM_NAME    = "RemoHires"
+    MAIL_FROM_NAME    = "your-project-name"
 
     # PayPal (live). CLIENT_ID/SECRET/WEBHOOK_ID come from secrets below.
     PAYPAL_MODE     = var.paypal_mode
@@ -240,7 +240,7 @@ module "ai_interview" {
   environment = {
     NODE_ENV              = "production"
     CORS_ORIGIN           = "https://${local.fqdn.ai_interview},https://${local.fqdn.frontend}"
-    REMOHIRES_BACKEND_URL = "https://${local.fqdn.backend}"
+    your-project-name_BACKEND_URL = "https://${local.fqdn.backend}"
     API_INTERNAL_URL      = "http://127.0.0.1:4000"
     DATABASE_SSL          = "true"
 

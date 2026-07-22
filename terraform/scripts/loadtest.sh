@@ -16,7 +16,7 @@
 #   - Windows: choco install hey  (or use the k6 example in load-test.md)
 #
 # Usage:
-#   ./loadtest.sh https://api.remohires.com/up 60 50
+#   ./loadtest.sh https://api.your-email.com/up 60 50
 #     arg1 = target URL (pick a CPU-doing endpoint; see load-test.md)
 #     arg2 = duration seconds (default 120)
 #     arg3 = concurrency    (default 50)

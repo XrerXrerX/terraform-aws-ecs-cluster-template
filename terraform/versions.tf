@@ -25,10 +25,10 @@ terraform {
   # then uncomment and run `terraform init -migrate-state`.
   # ---------------------------------------------------------------------------
   # backend "s3" {
-  #   bucket         = "remohires-tfstate-prod"
+  #   bucket         = "your-project-name-tfstate-prod"
   #   key            = "prod/terraform.tfstate"
   #   region         = "ap-southeast-1"
-  #   dynamodb_table = "remohires-tflock-prod"
+  #   dynamodb_table = "your-project-name-tflock-prod"
   #   encrypt        = true
   # }
 }

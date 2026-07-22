@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # RDS PostgreSQL — single instance hosting the databases in var.databases
-# (remohires, ai_grading, ai_interview). See scripts/create-databases.sql for
+# (your-project-name, ai_grading, ai_interview). See scripts/create-databases.sql for
 # the one-time step that creates the non-default databases.
 # ---------------------------------------------------------------------------
 resource "aws_db_subnet_group" "main" {

@@ -21,7 +21,7 @@ This is the best fit for the infrastructure in this repo.
   (sequelize) apply migrations in their entrypoints on a single rolling task.
 
 ### Setup (once)
-1. `terraform apply -var enable_github_oidc=true -var 'github_repositories=["ORG/remohires-backend","ORG/remohires-frontend","ORG/telephony-ai-grading","ORG/remohires-ai-interview"]'`
+1. `terraform apply -var enable_github_oidc=true -var 'github_repositories=["ORG/your-project-name-backend","ORG/your-project-name-frontend","ORG/telephony-ai-grading","ORG/your-project-name-ai-interview"]'`
 2. Copy the output `github_deploy_role_arn` into each repo:
    **Settings → Secrets and variables → Actions → Variables** → `AWS_DEPLOY_ROLE_ARN`.
 3. Copy each `deploy-*.yml` into that repo's `.github/workflows/`.
@@ -35,7 +35,7 @@ feature/* ──PR──▶ staging ──(soak/QA)──▶ production
              staging workflow          deploy-*.yml (this folder)
 ```
 Keep the existing staging Docker-Hub/SSH workflows if you still run a VM staging
-env, or replicate these ECS workflows with a `remohires-staging-*` cluster.
+env, or replicate these ECS workflows with a `your-project-name-staging-*` cluster.
 
 ## Alternatives (and why not, here)
 - **AWS CodePipeline + CodeBuild + CodeDeploy (blue/green).** More AWS-native and
@@ -51,8 +51,8 @@ env, or replicate these ECS workflows with a `remohires-staging-*` cluster.
 ## Rollback
 ```bash
 # Point the service back at a known-good SHA image and redeploy:
-aws ecs update-service --cluster remohires-prod-cluster \
-  --service remohires-prod-backend --force-new-deployment
+aws ecs update-service --cluster your-project-name-prod-cluster \
+  --service your-project-name-prod-backend --force-new-deployment
 # (or re-tag that SHA as production-latest, or re-run the older workflow run)
 ```
 The circuit breaker also rolls back automatically on a failed deploy.

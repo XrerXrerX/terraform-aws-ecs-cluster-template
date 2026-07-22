@@ -18,7 +18,7 @@ variable "enable_github_oidc" {
 variable "github_repositories" {
   type        = list(string)
   default     = []
-  description = "App repos allowed to assume the deploy role, e.g. [\"indoxnito/remohires-backend\"]."
+  description = "App repos allowed to assume the deploy role, e.g. [\"your-space-/your-project-name-backend\"]."
 }
 
 variable "enable_terraform_oidc" {
@@ -30,7 +30,7 @@ variable "enable_terraform_oidc" {
 variable "terraform_repository" {
   type        = string
   default     = ""
-  description = "Repo that holds this Terraform, e.g. \"indoxnito/remohires-infra\"."
+  description = "Repo that holds this Terraform, e.g. \"your-space-/your-project-name-infra\"."
 }
 
 variable "github_oidc_provider_arn" {

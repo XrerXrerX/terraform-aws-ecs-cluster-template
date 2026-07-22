@@ -4,7 +4,7 @@
 #   - Domain identity publishes Bounce & Complaint notifications to that topic.
 #   - Account-level suppression auto-skips addresses that hard-bounce/complain.
 #
-# The domain identity (remohires.com) is verified out-of-band (SES console);
+# The domain identity (your-email.com) is verified out-of-band (SES console);
 # aws_ses_identity_notification_topic references it by name (no import needed).
 # ---------------------------------------------------------------------------
 

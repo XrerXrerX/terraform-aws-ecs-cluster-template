@@ -2,11 +2,11 @@
 # prefer setting them in SSM after apply (see README) or via TF_VAR_ env vars.
 
 aws_region  = "ap-southeast-1"
-project     = "remohires"
+project     = "your-project-name"
 environment = "prod"
 
 # DNS
-root_domain = "remohires.com"
+root_domain = "your-email.com"
 # Domain already managed in Route53 -> use the existing hosted zone (don't create
 # a new one, and no registrar nameserver change needed).
 create_route53_zone = false
@@ -23,7 +23,7 @@ rds_multi_az            = false   # single-AZ (set true for HA with auto-failove
 rds_deletion_protection = true
 
 # Alerting (email must be confirmed after apply — check inbox)
-alert_emails = ["kiki-devops@indoxnito.com"]
+alert_emails = ["kiki-devops@your-space-.com"]
 
 # Image tags — set by CI/CD per deploy. Leave defaults for first bring-up.
 image_tag = "production-latest"
@@ -31,10 +31,10 @@ image_tag = "production-latest"
 # ---- CI/CD (GitHub Actions + OIDC) ----
 # App deploy role (ECR + ECS):
 # enable_github_oidc  = true
-# github_repositories = ["indoxnito/remohires-backend", "indoxnito/remohires-frontend"]
+# github_repositories = ["your-space-/your-project-name-backend", "your-space-/your-project-name-frontend"]
 # Terraform (infra) CI role — see cicd/TERRAFORM-CICD.md:
 # enable_terraform_oidc = true
-# terraform_repository  = "indoxnito/remohires-infra"
+# terraform_repository  = "your-space-/your-project-name-infra"
 # If a GitHub OIDC provider already exists in the account, reuse it:
 # github_oidc_provider_arn = "arn:aws:iam::<acct>:oidc-provider/token.actions.githubusercontent.com"
 

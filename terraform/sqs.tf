@@ -1,6 +1,6 @@
 # ---------------------------------------------------------------------------
 # SQS: main queue consumed by the Laravel queue worker + a dead-letter queue.
-# QUEUE name must match SQS_QUEUE in the backend env ("remohires-prod").
+# QUEUE name must match SQS_QUEUE in the backend env ("your-project-name-prod").
 # ---------------------------------------------------------------------------
 resource "aws_sqs_queue" "dlq" {
   name                      = "${var.project}-${var.environment}-dlq"

@@ -1,4 +1,4 @@
-# RemoHires — Production Infrastructure (Terraform)
+# your-project-name — Production Infrastructure (Terraform)
 
 Production-grade AWS infrastructure for all four services, on **ECS (EC2 launch
 type, t3.medium)** with two autoscaling layers, RDS, S3, SQS, SNS alerting,
@@ -33,11 +33,11 @@ Lambda-assisted scale-in, ALB host-based routing, Route53 + ACM, and CI/CD.
 
 | Service | Source folder | Container | Port | Health | URL |
 |---|---|---|---|---|---|
-| Frontend (React/nginx) | `remohires-frontend` | 1 | 80 | `/` | `https://remohires.com` |
-| Backend (Laravel) | `remohires-backend` | 1 | 8000 | `/up` | `https://api.remohires.com` |
-| Backend queue worker | `remohires-backend` | 1 | — | — | (SQS consumer, no ALB) |
-| AI Grading (FastAPI) | `telephony-ai-grading` | 1 | 8001 | `/health` | `https://grading.remohires.com` |
-| AI Interview (Next+Express) | `remohires-ai-interview` | 1 | 3000+4000 | `/` , `/health` | `https://interview.remohires.com` , `https://api.interview.remohires.com` |
+| Frontend (React/nginx) | `your-project-name-frontend` | 1 | 80 | `/` | `https://your-email.com` |
+| Backend (Laravel) | `your-project-name-backend` | 1 | 8000 | `/up` | `https://api.your-email.com` |
+| Backend queue worker | `your-project-name-backend` | 1 | — | — | (SQS consumer, no ALB) |
+| AI Grading (FastAPI) | `telephony-ai-grading` | 1 | 8001 | `/health` | `https://grading.your-email.com` |
+| AI Interview (Next+Express) | `your-project-name-ai-interview` | 1 | 3000+4000 | `/` , `/health` | `https://interview.your-email.com` , `https://api.interview.your-email.com` |
 
 > **Note on the queue worker:** the Laravel backend is non-functional without an
 > SQS consumer, so a dedicated single-container `backend-queue` service is
@@ -46,9 +46,9 @@ Lambda-assisted scale-in, ALB host-based routing, Route53 + ACM, and CI/CD.
 > service / one container** exposing two ports to two target groups.
 
 ### Backing services
-- **RDS PostgreSQL 16** — one single-AZ instance (set `rds_multi_az = true` for HA), 3 databases: `remohires`, `ai_grading`, `ai_interview`.
+- **RDS PostgreSQL 16** — one single-AZ instance (set `rds_multi_az = true` for HA), 3 databases: `your-project-name`, `ai_grading`, `ai_interview`.
 - **S3** — `uploads` (Laravel private files), `interview-media` (recordings), `alb-logs`.
-- **SQS** — main queue `remohires-prod` + dead-letter queue.
+- **SQS** — main queue `your-project-name-prod` + dead-letter queue.
 - **SNS** — ops alert topic → email.
 - **ECR** — one repo per image.
 - **ACM + Route53** — wildcard-ish SAN cert + hosted zone + alias records.
@@ -60,7 +60,7 @@ Lambda-assisted scale-in, ALB host-based routing, Route53 + ACM, and CI/CD.
 ```
                             Internet
                                │
-                     Route53 (remohires.com)
+                     Route53 (your-email.com)
                                │  A-alias
                      ┌─────────▼─────────┐
                      │   ALB (443, TLS)   │  access logs → S3
@@ -139,7 +139,7 @@ All alarms publish to the SNS topic → your email (`alert_emails`). Coverage:
 - **Saturation/latency:** ECS CPU/mem > 90%, ALB p95 latency > 3s.
 - **Data layer:** RDS CPU / low storage / connections; SQS DLQ has messages;
   SQS backlog building.
-- **Dashboard:** `remohires-prod-overview` in CloudWatch.
+- **Dashboard:** `your-project-name-prod-overview` in CloudWatch.
 - Container Insights enabled on the cluster.
 
 ---
@@ -149,7 +149,7 @@ All alarms publish to the SNS topic → your email (`alert_emails`). Coverage:
 ### Prerequisites
 - Terraform ≥ 1.6, AWS CLI configured with admin-ish credentials.
 - Docker (to build & push the four images).
-- A registered domain (`remohires.com`) whose nameservers you can change.
+- A registered domain (`your-email.com`) whose nameservers you can change.
 
 ### 5.1 (Recommended) remote state
 Create an S3 bucket + DynamoDB lock table once, then uncomment the `backend "s3"`
@@ -172,14 +172,14 @@ ACM validation + the ALB records then resolve automatically.
 Check the inbox for `alert_emails` and click **Confirm subscription** (SNS).
 
 ### 5.5 Set the real secrets
-Placeholders are seeded into SSM (`/remohires-prod/*`). Replace with real values,
+Placeholders are seeded into SSM (`/your-project-name-prod/*`). Replace with real values,
 e.g.:
 ```bash
 aws ssm put-parameter --overwrite --type SecureString \
-  --name /remohires-prod/OPENAI_API_KEY --value 'sk-...'
+  --name /your-project-name-prod/OPENAI_API_KEY --value 'sk-...'
 # Generate Laravel APP_KEY: docker run --rm laravelimage php artisan key:generate --show
 aws ssm put-parameter --overwrite --type SecureString \
-  --name /remohires-prod/APP_KEY --value 'base64:...'
+  --name /your-project-name-prod/APP_KEY --value 'base64:...'
 ```
 (Terraform `ignore_changes` on the value means it won't clobber these later.)
 
@@ -195,22 +195,22 @@ aws ecr get-login-password --region ap-southeast-1 | docker login --username AWS
   --password-stdin <acct>.dkr.ecr.ap-southeast-1.amazonaws.com
 
 # frontend (API URL baked at build time!)
-docker build -f remohires-frontend/Dockerfile.production \
-  --build-arg VITE_API_URL=https://api.remohires.com \
-  -t <repo>/frontend:production-latest remohires-frontend && docker push ...
+docker build -f your-project-name-frontend/Dockerfile.production \
+  --build-arg VITE_API_URL=https://api.your-email.com \
+  -t <repo>/frontend:production-latest your-project-name-frontend && docker push ...
 
 # backend
-docker build -f remohires-backend/Dockerfile.production \
-  -t <repo>/backend:production-latest remohires-backend && docker push ...
+docker build -f your-project-name-backend/Dockerfile.production \
+  -t <repo>/backend:production-latest your-project-name-backend && docker push ...
 
 # ai-grading
 docker build -t <repo>/ai-grading:production-latest telephony-ai-grading && docker push ...
 
 # ai-interview (NEXT_PUBLIC_* baked at build time!)
-docker build -f remohires-ai-interview/Dockerfile \
-  --build-arg NEXT_PUBLIC_API_URL=https://api.interview.remohires.com \
-  --build-arg NEXT_PUBLIC_FRONTEND_URL=https://remohires.com \
-  -t <repo>/ai-interview:production-latest remohires-ai-interview && docker push ...
+docker build -f your-project-name-ai-interview/Dockerfile \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.interview.your-email.com \
+  --build-arg NEXT_PUBLIC_FRONTEND_URL=https://your-email.com \
+  -t <repo>/ai-interview:production-latest your-project-name-ai-interview && docker push ...
 ```
 Then `terraform apply` again (services pick up the images) or force a rollout.
 
@@ -271,7 +271,7 @@ reference.
 terraform apply -var rds_deletion_protection=false
 terraform destroy
 ```
-RDS takes a final snapshot (`remohires-prod-postgres-final`). S3 buckets with
+RDS takes a final snapshot (`your-project-name-prod-postgres-final`). S3 buckets with
 objects (uploads/interview-media) must be emptied manually unless you set
 `force_destroy`.
 ```

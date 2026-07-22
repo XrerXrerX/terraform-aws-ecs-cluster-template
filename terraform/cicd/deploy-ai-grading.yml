@@ -13,9 +13,9 @@ permissions:
 
 env:
   AWS_REGION: ap-southeast-1
-  ECR_REPOSITORY: remohires/ai-grading
-  ECS_CLUSTER: remohires-prod-cluster
-  ECS_SERVICE: remohires-prod-ai-grading
+  ECR_REPOSITORY: your-project-name/ai-grading
+  ECS_CLUSTER: your-project-name-prod-cluster
+  ECS_SERVICE: your-project-name-prod-ai-grading
 
 jobs:
   deploy:

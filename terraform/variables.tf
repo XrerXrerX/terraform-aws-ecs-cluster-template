@@ -3,7 +3,7 @@
 # ---------------------------------------------------------------------------
 variable "project" {
   type        = string
-  default     = "remohires"
+  default     = "your-project-name"
   description = "Project name, used as a prefix for most resources."
 }
 
@@ -45,7 +45,7 @@ variable "single_nat_gateway" {
 # ---------------------------------------------------------------------------
 variable "root_domain" {
   type        = string
-  default     = "remohires.com"
+  default     = "your-email.com"
   description = "Root domain. Subdomains for each service are derived from this."
 }
 
@@ -184,7 +184,7 @@ variable "rds_master_username" {
 
 variable "databases" {
   type        = list(string)
-  default     = ["remohires", "ai_grading", "ai_interview"]
+  default     = ["your-project-name", "ai_grading", "ai_interview"]
   description = "Databases to create on the single RDS instance (via init script)."
 }
 
@@ -212,7 +212,7 @@ variable "paypal_currency" {
 # ---------------------------------------------------------------------------
 variable "alert_emails" {
   type        = list(string)
-  default     = ["kiki-devops@indoxnito.com"]
+  default     = ["kiki-devops@your-space-.com"]
   description = "Email addresses subscribed to the ops SNS alert topic."
 }
 

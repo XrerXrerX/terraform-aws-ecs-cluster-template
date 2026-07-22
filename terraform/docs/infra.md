@@ -34,7 +34,7 @@ Use these points to draw the architecture diagram. Organized as **layers**,
 
 ### Edge
 - **Users / Browser**
-- **Route53 Hosted Zone** (remohires.com) — 6 A-alias records.
+- **Route53 Hosted Zone** (your-email.com) — 6 A-alias records.
 - **ACM Certificate** (attached to ALB HTTPS listener).
 
 ### Load balancer
@@ -46,7 +46,7 @@ Use these points to draw the architecture diagram. Organized as **layers**,
   - TG-ai-interview-web (:3000, health `/`)
   - TG-ai-interview-api (:4000, health `/health`, sticky sessions)
 
-### Compute (ECS cluster "remohires-prod-cluster")
+### Compute (ECS cluster "your-project-name-prod-cluster")
 - **Auto Scaling Group** of **EC2 t3.medium** (min 2 / desired 2 / max 5), spread
   across AZ-a and AZ-b. Draw 2–3 instance boxes.
 - **ECS Capacity Provider** (managed scaling → drives ASG size).
@@ -62,12 +62,12 @@ Use these points to draw the architecture diagram. Organized as **layers**,
 ### Data & messaging
 - **RDS PostgreSQL 16** (single-AZ by default: one instance in one AZ; optional
   Multi-AZ standby via `rds_multi_az=true`) with 3 DBs:
-  `remohires`, `ai_grading`, `ai_interview`.
+  `your-project-name`, `ai_grading`, `ai_interview`.
 - **S3 buckets:** `uploads`, `interview-media`, `alb-logs`. (Object storage is
   **AWS S3 only — no MinIO in prod**. `backend` → `uploads`, `ai-interview` →
   `interview-media`, both authenticated by the service's **ECS task IAM role**;
   no static S3 keys.)
-- **SQS:** main queue `remohires-prod` + **DLQ**.
+- **SQS:** main queue `your-project-name-prod` + **DLQ**.
 - **SNS topic:** `alerts` → **email** subscriber.
 - **SSM Parameter Store** (SecureString secrets) + **KMS key**.
 - **ECR** (4 image repos).
@@ -87,11 +87,11 @@ Use these points to draw the architecture diagram. Organized as **layers**,
 1. Users → Route53 → resolves to ALB.
 2. Users → **HTTPS 443** → ALB (ACM cert terminates TLS).
 3. ALB → host-based routing → the 5 Target Groups:
-   - `remohires.com`, `www` → TG-frontend
-   - `api.remohires.com` → TG-backend
-   - `grading.remohires.com` → TG-ai-grading
-   - `interview.remohires.com` → TG-ai-interview-web
-   - `api.interview.remohires.com` → TG-ai-interview-api
+   - `your-email.com`, `www` → TG-frontend
+   - `api.your-email.com` → TG-backend
+   - `grading.your-email.com` → TG-ai-grading
+   - `interview.your-email.com` → TG-ai-interview-web
+   - `api.interview.your-email.com` → TG-ai-interview-api
 4. Target Groups → ECS tasks on EC2 instances (bridge net, **dynamic host ports**).
 
 ### App → data (solid arrows)
@@ -100,7 +100,7 @@ Use these points to draw the architecture diagram. Organized as **layers**,
 7. backend → **S3 uploads**; ai-interview → **S3 interview-media**.
 8. backend → **SES** (email) — via NAT to SES endpoint.
 9. ai-grading → **OpenAI API** (outbound via NAT).
-10. ai-interview api ← → backend (`api.remohires.com`, grading callback).
+10. ai-interview api ← → backend (`api.your-email.com`, grading callback).
 11. tasks read **secrets** from SSM (via task execution role) at start.
 
 ### Internal service call

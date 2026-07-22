@@ -1,4 +1,4 @@
-# Copy to remohires-backend/.github/workflows/deploy-prod.yml
+# Copy to your-project-name-backend/.github/workflows/deploy-prod.yml
 name: Deploy Backend (prod)
 
 on:
@@ -13,10 +13,10 @@ permissions:
 
 env:
   AWS_REGION: ap-southeast-1
-  ECR_REPOSITORY: remohires/backend
-  ECS_CLUSTER: remohires-prod-cluster
-  ECS_SERVICE: remohires-prod-backend
-  ECS_QUEUE_SERVICE: remohires-prod-backend-queue
+  ECR_REPOSITORY: your-project-name/backend
+  ECS_CLUSTER: your-project-name-prod-cluster
+  ECS_SERVICE: your-project-name-prod-backend
+  ECS_QUEUE_SERVICE: your-project-name-prod-backend-queue
 
 jobs:
   deploy:

@@ -25,13 +25,13 @@ needs remote state + the OIDC role, and those are created by a first local apply
 
 ### 1. Remote state backend (S3 + DynamoDB)
 ```bash
-aws s3api create-bucket --bucket remohires-tfstate-prod --region ap-southeast-1 \
+aws s3api create-bucket --bucket your-project-name-tfstate-prod --region ap-southeast-1 \
   --create-bucket-configuration LocationConstraint=ap-southeast-1
-aws s3api put-bucket-versioning --bucket remohires-tfstate-prod \
+aws s3api put-bucket-versioning --bucket your-project-name-tfstate-prod \
   --versioning-configuration Status=Enabled
-aws s3api put-bucket-encryption --bucket remohires-tfstate-prod \
+aws s3api put-bucket-encryption --bucket your-project-name-tfstate-prod \
   --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
-aws dynamodb create-table --table-name remohires-tflock-prod \
+aws dynamodb create-table --table-name your-project-name-tflock-prod \
   --attribute-definitions AttributeName=LockID,AttributeType=S \
   --key-schema AttributeName=LockID,KeyType=HASH \
   --billing-mode PAY_PER_REQUEST --region ap-southeast-1
@@ -43,7 +43,7 @@ Then uncomment the `backend "s3"` block in `versions.tf` and run
 In `terraform.tfvars`:
 ```hcl
 enable_terraform_oidc = true
-terraform_repository  = "indoxnito/remohires-infra"   # the repo holding terraform/
+terraform_repository  = "your-space-/your-project-name-infra"   # the repo holding terraform/
 # If a GitHub OIDC provider already exists in the account, add:
 # github_oidc_provider_arn = "arn:aws:iam::<acct>:oidc-provider/token.actions.githubusercontent.com"
 ```
@@ -51,7 +51,7 @@ Apply locally, then grab the role ARN:
 ```bash
 terraform apply
 terraform output github_terraform_role_arn
-# arn:aws:iam::<acct>:role/remohires-prod-github-terraform
+# arn:aws:iam::<acct>:role/your-project-name-prod-github-terraform
 ```
 
 ### 3. Configure the GitHub repo (the infra repo)
